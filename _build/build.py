@@ -100,7 +100,7 @@ NAV_EN = [("index.html", "Home"), ("about.html", "About bott"), ("products.html"
           ("vehicles.html", "Vehicles"), ("references.html", "References"), ("service.html", "Service"), ("news.html", "Insights"), ("contact.html", "Contact")]
 
 T = {  # 版型共用字串
-    "zh": dict(home="首頁", overview="產品總覽", cta="免費規劃諮詢", call="來電", menu="開啟選單", tagline="德國車廂改裝系統",
+    "zh": dict(home="首頁", overview="產品總覽", cta="免費規劃諮詢", call="來電", menu="開啟選單", submenu="展開產品選單", tagline="德國車廂改裝系統",
                cta_h="您的專屬車廂方案", cta_p="依您的行業與工作流程，量身規劃 bott 車廂改裝，讓每一趟出車都更有效率。", cta_form="填寫需求表單",
                about_f="1930 年創立於德國 Gaildorf 的家族企業。bott vario3 車廂貨架系統，為技術工種、服務車隊與公共服務打造輕量、模組化、經撞擊測試的行動工作空間。",
                f_prod="產品系統", f_exp="探索", f_dist="台灣授權代理", tel="電話", fax="傳真", privacy="隱私權政策", top="回到頁首",
@@ -108,7 +108,7 @@ T = {  # 版型共用字串
                legal="bott 台灣授權代理。bott、bott vario3 為 Bott GmbH &amp; Co. KG 之商標，本網站由台灣授權代理商經營。",
                hero_b1="預約免費規劃", hero_b2="看產品系統", related="相關產品", view="查看產品 →", more="了解更多 →",
                suffix="｜bott 台灣", sw="EN", sw_label="English"),
-    "en": dict(home="Home", overview="All products", cta="Free consultation", call="Call", menu="Open menu", tagline="German van racking systems",
+    "en": dict(home="Home", overview="All products", cta="Free consultation", call="Call", menu="Open menu", submenu="Show product menu", tagline="German van racking systems",
                cta_h="Your vehicle solution", cta_p="We plan a bott van conversion around your trade and workflow, so every trip runs more efficiently.", cta_form="Send an inquiry",
                about_f="A family-owned German company founded in Gaildorf in 1930. The bott vario3 van racking system turns vehicles into lightweight, modular, crash-tested mobile workshops for trades, service fleets and public services.",
                f_prod="Products", f_exp="Explore", f_dist="Authorised distributor in Taiwan", tel="Tel", fax="Fax", privacy="Privacy policy", top="Back to top",
@@ -131,15 +131,15 @@ def header(slug):
         on = ' class="on"' if href == slug or (sub and slug in [s[0] for s in sub]) else ""
         if sub:
             menu = "".join(f'<a href="{h}">{l}</a>' for h, l in sub)
-            items.append(f'<div class="dd"><a href="{href}"{on}>{label} ▾</a><div class="menu"><a href="{href}"><b>{t("overview")}</b></a>{menu}</div></div>')
+            items.append(f'<div class="dd"><a href="{href}"{on}>{label}</a><button type="button" class="dd-toggle" aria-expanded="false" aria-label="{t("submenu")}">▾</button><div class="menu"><a href="{href}"><b>{t("overview")}</b></a>{menu}</div></div>')
         else:
             items.append(f'<a href="{href}"{on}>{label}</a>')
     other = ("../" if EN() else "en/") + slug
     tel = SITE_EN["tel"] if EN() else SITE["tel"]
     return f'''<header class="site"><div class="wrap">
 <a class="brand" href="index.html" aria-label="bott Taiwan"><span class="mark">bott</span><span class="tw"><b>bott Taiwan</b>{t("tagline")}</span></a>
-<button class="burger" aria-label="{t("menu")}" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
-<nav class="main">{"".join(items)}<a class="lang-m" href="{other}" hreflang="{'zh-Hant' if EN() else 'en'}">{t("sw_label")}</a></nav>
+<button type="button" class="burger" aria-label="{t("menu")}" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+<nav class="main" id="site-nav">{"".join(items)}<div class="nav-m-extra"><a class="lang-m" href="{other}" hreflang="{'zh-Hant' if EN() else 'en'}">{t("sw_label")}</a><a class="tel-m" href="{SITE["tel_href"]}">{t("call")} {tel}</a><a class="btn" href="contact.html#form">{t("cta")}</a></div></nav>
 <a class="hdr-tel" href="{SITE["tel_href"]}" aria-label="{t("call")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{tel}</a>
 <a class="lang" href="{other}" hreflang="{'zh-Hant' if EN() else 'en'}" title="{t("sw_label")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{t("sw")}</a>
 <a class="btn hdr" href="contact.html#form">{t("cta")}</a>
@@ -204,6 +204,7 @@ def page(slug, title, desc, body, schema=None):
 {body}
 </main>
 {footer()}
+<script src="{'../' if EN() else ''}assets/site.js" defer></script>
 </body></html>'''
     doc = re.sub(r'(</div>\s*)(<img [^>]*>)', r'\1<div class="media">\2</div>', doc)
     out = os.path.join(OUT, "en") if EN() else OUT

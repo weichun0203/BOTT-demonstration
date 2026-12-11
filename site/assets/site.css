@@ -251,3 +251,46 @@ nav.main .lang-m{display:none}
 body.lang-en nav.main>a,body.lang-en nav.main .dd>a{font-size:14.5px;padding-left:9px;padding-right:9px}
 @media (max-width:1280px){ nav.main .lang-m{display:block;color:var(--green);font-weight:600} .lang{margin-left:0} }
 @media (max-width:1500px) and (min-width:1281px){ .hdr-tel{display:none} header.site .wrap{gap:16px} }
+
+/* ───────── 導覽列修正（2026-12-11）───────── */
+/* 桌機：頁首放寬到 1440，避免選單擠出畫面 */
+header.site .wrap{max-width:1440px}
+.dd{display:flex;align-items:center}
+nav.main .dd>a{padding-right:2px}
+.dd-toggle{background:none;border:0;cursor:pointer;color:var(--ink);font-size:12px;padding:30px 8px 28px 2px;line-height:1;font-family:inherit}
+.dd-toggle:hover{color:var(--green)}
+.dd.open .menu{display:block}
+.nav-m-extra{display:none}
+/* 電話：只在夠寬時（中文 ≥1480px）顯示，英文選單較長一律收起 */
+.hdr-tel{display:none}
+@media (min-width:1480px){ body.lang-zh .hdr-tel{display:flex} }
+/* 漢堡按鈕三條線，開啟時變成 ✕ */
+.burger{width:44px;height:44px;position:relative;font-size:0;padding:0}
+.burger span{position:absolute;left:11px;right:11px;height:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.burger span:nth-child(1){top:15px}
+.burger span:nth-child(2){top:21px}
+.burger span:nth-child(3){top:27px}
+.burger.is-open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger.is-open span:nth-child(2){opacity:0}
+.burger.is-open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+@media (max-width:1280px){
+  /* 選單高度不超過螢幕，可在選單內捲動 */
+  nav.main{max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
+  nav.main a.on{border-bottom-color:#EEE;color:var(--green);font-weight:600}
+  /* 產品子選單預設收合，點 ▾ 展開 */
+  .dd{flex-wrap:wrap}
+  nav.main .dd>a{flex:1;padding-right:4px}
+  .dd-toggle{width:48px;align-self:stretch;padding:0;font-size:16px;border-bottom:1px solid #EEE;transition:transform .2s}
+  .dd.open .dd-toggle{transform:rotate(180deg);border-bottom-color:transparent}
+  .dd .menu,.dd:hover .menu,.dd:focus-within .menu{display:none;flex-basis:100%;padding:4px 0 8px 12px;border-bottom:1px solid #EEE}
+  .dd.open .menu{display:block}
+  /* 選單底部：語言切換、電話、諮詢按鈕 */
+  .nav-m-extra{display:flex;flex-direction:column;gap:12px;padding-top:18px}
+  nav.main .nav-m-extra .lang-m{display:block;padding:4px}
+  .nav-m-extra .tel-m{color:var(--text);padding:4px}
+  .nav-m-extra .btn{justify-content:center}
+  /* 選單開啟時鎖住背景捲動，並隱藏浮動按鈕 */
+  body.nav-open{overflow:hidden}
+  body.nav-open .float-cta,body.nav-open .to-top{display:none}
+}
